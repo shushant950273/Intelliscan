@@ -98,7 +98,7 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 - **Q1: Triage filter ke liye Precision aur Recall ka kya formula hai aur trade-off kya hota hai?**  
   *Answer*: Precision $= TP / (TP + FP)$ (retained alerts me kitne real bugs hain) aur Recall $= TP / (TP + FN)$ (real bugs me se kitne preserve hue). Security me Recall sabse critical hota hai kyunki False Negative ($FN$) ka matlab hai ki system ne ek real vulnerability ko safe samajh kar drop kar diya.
 - **Q2: Tencent ke industrial study (`BkCheck`) ka main finding kya tha?**  
-  *Answer*: Tencent ke 433 real alarms ke empirical study me dekha gaya ki hybrid static analysis + LLM approach ne 94% se 98% false positives eliminate kiye, aur developer ka manual review time (10–20 mins per alarm) kam karke negligible token cost ($0.0011–$0.12) me execute hua.
+  *Answer*: Tencent ke 433 real alarms ke empirical study me dekha gaya ki us study ke specific setup me hybrid static analysis + LLM approach ne 94% se 98% false positives eliminate kiye, aur developer ka manual review time (10–20 mins per alarm) kam karke negligible token cost ($0.0011–$0.12) me execute hua. Is result ko general guarantee nahi balki unke specific experimental setup ka outcome samajhna chahiye.
 - **Q3: IntelliScan me 3-way triage (`TRUE_POSITIVE`, `FALSE_POSITIVE`, `UNCERTAIN`) binary triage se superior kyun hai?**  
   *Answer*: Binary classifiers borderline findings par guess karte hain, jisse real vulnerabilities suppress ho sakti hain. IntelliScan ambiguity detect hote hi `UNCERTAIN` mark karta hai aur alert ko human triage queue me bhej deta hai, jisse safety preserve rehti hai.
 
@@ -177,7 +177,7 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 ### 2. Why This Design
 - **External Evaluation Workspace**: Targets must never be cloned inside the assistant's own repository to prevent external vulnerable files from contaminating project linting, testing, or repository indexing.
 - **Understanding Baseline Scanner Distribution**: Analyzing the 84 findings reveals that `@csrf_exempt` represents ~30% (25/84) of all alerts, proving that stratified per-rule-family evaluation is necessary to avoid metric skew.
-- **Critical Scanner Lesson**: In our earlier smoke test on `scripts/vuln_sample`, Semgrep produced only 1 finding because Semgrep OSS strictly scans files tracked by Git when run inside a repository and misses patterns outside its active rule definitions.
+- **Critical Scanner Lesson**: In our earlier smoke test on `scripts/vuln_sample.py`, Semgrep scanned the file but produced only 1 finding because the rules did not match the other two patterns; separately, Semgrep scans only git-tracked files when executed inside a git repository.
 
 ### 3. How It Works (Simple Hinglish)
 > Humne OWASP PyGoat ko ek alag folder (`C:\dev\targets\pygoat`) me clone kiya aur uspar Semgrep ke teeno rule packs chalaye. Semgrep ne 267 files scan karke total 84 findings report kiye. Isme se 75 findings Python files me the aur 9 findings HTML templates me the. Sabse zyada findings `views.py` (45) me mile. Sabse common alert `@csrf_exempt` (25 findings) ka tha. Is scan se hume pata chala ki Semgrep git-tracked files hi scan karta hai aur rulesets ke pattern par heavily depend karta hai.
@@ -219,20 +219,46 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 
 ---
 
+## Entry 9: Core Domain Models & Semgrep JSON Parser (Step 5a)
+
+### 1. What Was Built
+- Implemented immutable (`frozen=True`) Pydantic v2 domain models in `src/intelliscan/core/models.py`: `Verdict` (`TRUE_POSITIVE`, `FALSE_POSITIVE`, `UNCERTAIN`), `Finding`, `CodeContext`, `TriageResult`, `ReportMetadata`, `ScanSummary`, and `ScanReport`.
+- Implemented the Semgrep JSON parser in `src/intelliscan/core/scanner/semgrep_parser.py` (`parse_semgrep_output`, `compute_finding_id`, `normalize_finding_path`, and `SemgrepParseError`).
+- Added unit and integration tests in `tests/test_models.py`, `tests/test_semgrep_parser.py`, and fixture `tests/fixtures/semgrep_small.json`, including an integration test parsing all 84 findings from `results/pygoat_3packs.json` (auto-skipped if the gitignored file is absent).
+- Performed repository hygiene updates: added `pydantic` and `tenacity` to `pyproject.toml`, added `.cache/` to `.gitignore`, synced `README.md` and `docs/design.md`, and removed `scripts/semgrep_out_3packs.json`.
+
+### 2. Why This Design
+- **Immutable Domain Contracts (`frozen=True`)**: Prevents downstream modules from accidentally mutating parsed findings or triage verdicts in flight, and enables clean JSON roundtrip serialization between `core/`, `cli/`, and `dashboard/`.
+- **Deterministic `finding_id`**: Computing `SHA-256(f"{relative_path}:{rule_id}:{start_line}")` over forward-slash relative paths guarantees that the exact same alert gets the exact same ID across repeated scans, ground-truth manifests, and platforms (Windows vs. Linux).
+- **Explicit Schema Failures**: Missing optional fields (`extra.metadata`, `cwe`, `lines`) safely fall back to defaults without crashing, while malformed JSON or non-Semgrep payloads raise `SemgrepParseError` immediately instead of silently returning bad data.
+
+### 3. How It Works (Simple Hinglish)
+> Step 5a me humne IntelliScan ka pehla production Python code likha. `models.py` hamare data ka blueprint hai—jaise `Finding` (Semgrep ka alert), `CodeContext` (AST se nikala hua code), `TriageResult` (LLM ka 3-way verdict), aur `ScanReport` (final JSON report). `semgrep_parser.py` Semgrep ki JSON file ya Python dict ko read karta hai, Windows ke backslash (`\`) paths ko relative forward-slash (`/`) paths me convert karta hai, aur har alert ke liye ek fixed SHA-256 `finding_id` banata hai. Isse humne PyGoat ki 84 findings par test kiya aur sabhi 10 pytest tests aur ruff checks clean pass hue.
+
+### 4. Likely Viva Questions & Answers
+- **Q1: `finding_id` ke liye random `uuid4()` ki jagah SHA-256 hash kyun use kiya gaya?**  
+  *Answer*: Ground-truth matching (`tests/data/ground_truth.json`) aur LLM caching ke liye har alert ki ID har run me identical honi chahiye. `SHA-256(relative_path:rule_id:start_line)` deterministic hai, jabki random UUID har scan me badal jayega.
+- **Q2: Windows par `normalize_finding_path` forward slashes aur relative paths kyun banata hai?**  
+  *Answer*: Windows par Semgrep full backslash paths (`C:\dev\targets\pygoat\...`) deta hai. Agar raw path hash karenge toh alag-alag machines par alag `finding_id` banegi. `scan_root` strip karke POSIX `/` format me convert karne se IDs portable aur consistent rehti hain.
+- **Q3: `results/pygoat_3packs.json` me `"lines": "requires login"` dekhne ke baad kya architectural insight mila?**  
+  *Answer*: Semgrep OSS bina login ke `extra.lines` field me actual code ke bajaye `"requires login"` likh deta hai. Isliye agle module (`core/context/`) ko kabhi bhi `Finding.raw_snippet` par depend nahi karna chahiye, balki `target_dir / finding.file_path` se actual source file disk se read karni chahiye.
+
+---
+
 ## Mistakes & Engineering Lessons Learned
 
-1. **Accidental API Key Exposure in Screenshots (Rotated)**:
-   - *What Happened*: During early environment setup, an API key was inadvertently visible in a terminal capture screenshot.
-   - *Lesson & Fix*: The compromised API key was immediately deleted and rotated in Google AI Studio. Moving forward, sensitive `.env` files are strictly gitignored, and terminal outputs are cleared of secrets before logging.
-2. **PowerShell vs. Bash Environment Syntax on Windows**:
-   - *What Happened*: Initial command invocations assumed Bash POSIX syntax (e.g. `export VAR=...`, `grep`), which failed or behaved unexpectedly in Windows PowerShell.
-   - *Lesson & Fix*: Standardized on native PowerShell commands (e.g. `$env:VAR=...`, `Select-String`, Windows path backslashes vs. forward slashes) and ensured Python code normalizes paths using `pathlib.Path`.
+1. **Accidental API Key Exposures & Rotation Protocol**:
+   - *What Happened*: The API key was exposed twice: first in a terminal screenshot during initial environment setup, and subsequently inside a full project `.zip` archive that inadvertently contained `.env` uploaded to an AI chat. Both times the compromised key was immediately revoked and rotated in Google AI Studio.
+   - *Lesson & Fix*: Never package or share the project using raw folder archiving/zipping; always share files via `git archive` (which packages git-tracked files only, automatically omitting ignored secrets like `.env`). Furthermore, keep screenshots strictly framed away from `.env` or secret variables.
+2. **Linux Shell Commands vs. Windows PowerShell Syntax**:
+   - *What Happened*: Linux-specific commands (such as `mkdir -p`, brace expansions `{a,b}`, and `touch`) were executed in Windows PowerShell and failed; additionally, multi-line command pastes in PowerShell collapsed into a single malformed line.
+   - *Lesson & Fix*: Standardize strictly on native PowerShell commands/syntax (or let the automated agent run commands directly in its PowerShell runner) rather than pasting multi-line Linux bash snippets into the console.
 3. **Agent Fact-Checking & Citation Verification**:
    - *What Happened*: During research, an unverified tool (`sast-triage`) was initially proposed but its GitHub URL returned a 404 HTTP error. Similarly, unsourced claims (e.g. "40% patch regression rate" and "zero FN tolerance") were initially suggested.
    - *Lesson & Fix*: Instituted a strict verification discipline: every claim must be cited with a live URL, unverified URLs are purged immediately, and probabilistic AI behavior is calibrated as a measured target rather than an impossible guarantee.
-4. **Semgrep Git-Tracking Constraint on Uncommitted/Untracked Files**:
-   - *What Happened*: During early smoke testing on `scripts/vuln_sample`, Semgrep reported only 1 finding because Semgrep OSS strictly scans files tracked by Git when executed inside a Git repository.
-   - *Lesson & Fix*: Evaluation target repositories (like PyGoat) must be cloned as complete git repositories and kept in a clean committed state, and external test directories must be explicitly git-tracked or scanned with appropriate path arguments.
+4. **Semgrep Rule Matching vs. Git-Tracking Constraints**:
+   - *What Happened*: In the early smoke test on `scripts/vuln_sample.py`, Semgrep did scan the file (1 file scanned) but returned only 1 finding because the active rule packs did not match the other two code patterns.
+   - *Lesson & Fix*: Semgrep alerts depend entirely on rule definitions matching syntax patterns. Separately, Semgrep CLI by default scans only git-tracked files when executed inside a git repository; therefore, evaluation benchmark targets (e.g. PyGoat) must be real, committed git repositories located outside the scanner's own repo.
 5. **Class Imbalance in Benchmark Repositories**:
    - *What Happened*: Running the 3 rule packs on PyGoat revealed that 25 of 84 findings (~30%) belong to a single rule (`@csrf_exempt`), while critical vulnerabilities like command injection have only 2 findings.
    - *Lesson & Fix*: Metrics cannot be evaluated solely on aggregate F1; the evaluation framework must report both aggregate and stratified per-rule-family performance.

@@ -9,6 +9,8 @@ description = "DevSecOps assistant: SAST triage, false positive reduction, and v
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "pydantic",
+    "tenacity",
     "typer",
     "streamlit",
     "python-dotenv",

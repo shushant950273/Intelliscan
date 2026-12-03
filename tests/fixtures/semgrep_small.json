@@ -1,0 +1,47 @@
+{
+  "version": "1.181.0",
+  "results": [
+    {
+      "check_id": "python.lang.security.audit.eval-detected",
+      "path": "C:\\dev\\targets\\sample_app\\app\\routes.py",
+      "start": {"line": 12, "col": 5, "offset": 210},
+      "end": {"line": 12, "col": 25, "offset": 230},
+      "extra": {
+        "message": "Detected eval() with dynamic input.",
+        "severity": "ERROR",
+        "lines": "    result = eval(user_expr)",
+        "metadata": {
+          "cwe": ["CWE-95: Eval Injection"],
+          "owasp": ["A03:2021 - Injection"],
+          "confidence": "HIGH"
+        }
+      }
+    },
+    {
+      "check_id": "python.lang.security.insecure-hash-algorithms-md5",
+      "path": "C:\\dev\\targets\\sample_app\\utils\\crypto.py",
+      "start": {"line": 42, "col": 12, "offset": 890},
+      "end": {"line": 42, "col": 38, "offset": 916},
+      "extra": {
+        "message": "MD5 is considered insecure for hashing.",
+        "severity": "WARNING",
+        "lines": "    return hashlib.md5(data).hexdigest()",
+        "metadata": {
+          "owasp": ["A02:2021 - Cryptographic Failures"]
+        }
+      }
+    },
+    {
+      "check_id": "python.lang.security.audit.hardcoded-password",
+      "path": "config\\settings.py",
+      "start": {"line": 8, "col": 1, "offset": 120},
+      "end": {"line": 8, "col": 24, "offset": 143},
+      "extra": {
+        "message": "Hardcoded password detected.",
+        "severity": "INFO",
+        "lines": "DB_PASSWORD = 'secret'"
+      }
+    }
+  ]
+}
+
