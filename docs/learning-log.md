@@ -298,6 +298,33 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 
 ---
 
+## Entry 12: LLM Provider Abstraction, Gemini Adapter, Retry & Cache Wrappers (Step 5d)
+
+### 1. What Was Built
+- Created `src/intelliscan/core/llm/base.py` defining `LLMProviderError` (with `is_transient` and `status_code`), `LLMResponse[T]` (carrying `data`, `model_id_used`, `is_fallback_model`, `cached`, `prompt_hash`), `compute_prompt_hash`, `compute_cache_key`, and the `LLMProvider(ABC)` interface.
+- Created `src/intelliscan/core/llm/gemini.py` implementing `GeminiLLMProvider` via the `google-genai` SDK (`GEMINI_API_KEY` from env, defaulting to `gemini-2.5-flash`), enforcing structured JSON output with `response_schema` and classifying 408/429/502/503/504 and network faults as transient vs. auth/validation errors as non-transient.
+- Created `src/intelliscan/core/llm/retrying.py` implementing `RetryingLLMProvider` using `tenacity` (`wait_exponential_jitter`, bounded `stop_after_attempt`, optional `fallback` provider with `is_fallback_model=True`).
+- Created `src/intelliscan/core/llm/cached.py` implementing `CachedLLMProvider` storing validated responses under `.cache/llm/<sha256>.json` and strictly never caching exceptions or failed responses.
+- Exported the module API in `src/intelliscan/core/llm/__init__.py` and added offline unit tests in `tests/test_llm_provider.py` using fake providers and `tmp_path` (no live API calls, no writes to repo `.cache/`).
+
+### 2. Why This Design
+- **Decorator Pattern (ADR 0003)**: `CachedLLMProvider(RetryingLLMProvider(GeminiLLMProvider(...)))` layers caching, retries, and API transport without duplicating logic or coupling `TriageEngine` to Gemini.
+- **Transient vs. Non-Transient Separation**: Retrying an HTTP 401 (bad API key) or schema error wastes time and quota; retrying only `is_transient=True` faults (429/503/timeouts) with jitter resolves bursts safely before switching to the fallback model.
+- **Never Cache Failures**: Transient outages are not persisted on disk, so a later run retries live instead of staying stuck in an error state.
+
+### 3. How It Works (Simple Hinglish)
+> Step 5d me humne LLM layer banaya using the Decorator pattern (`Cached -> Retrying -> Gemini`). `base.py` ek common `LLMProvider` interface aur `LLMResponse` wrapper deta hai jisme `prompt_hash`, `model_id_used`, aur `is_fallback_model` track hota hai. `gemini.py` environment variable se `GEMINI_API_KEY` read karke Gemini se strict JSON schema output mangta hai aur errors ko transient (429/503/timeout) vs non-transient (401/invalid JSON) me baantta hai. `retrying.py` `tenacity` se sirf transient errors par exponential backoff + jitter retry karta hai aur agar primary fail ho jaye toh fallback model try karta hai. `cached.py` `.cache/llm/` me SHA-256 key (`model_id`, `prompt_version`, `system_prompt`, `prompt`, `schema`) se valid response save karta hai—aur kisi bhi error ko kabhi cache nahi karta.
+
+### 4. Likely Viva Questions & Answers
+- **Q1: `CachedLLMProvider` ko `RetryingLLMProvider` ke bahar (outer wrapper) kyun rakha jata hai rather than andar?**  
+  *Answer*: Agar `CachedLLMProvider` outer layer hai, toh cache hit hone par `RetryingLLMProvider` aur `GeminiLLMProvider` tak call jaati hi nahi (zero network calls, zero retry delay). Aur cache miss par agar retries exhaust ho kar error aata hai, toh exception outer `CachedLLMProvider` ke through propagate hota hai aur disk par kuch cache nahi hota.
+- **Q2: Cache key me `prompt_version` aur `model_id` dono include karna kyun zaroori hai?**  
+  *Answer*: Agar hum prompt template improve karein (`v1` -> `v2`) ya model badlein (`gemini-2.5-flash` -> `gemini-2.5-pro`), toh purane cached answers stale ho jayenge. Key me dono parameters hone se template ya model badalte hi automatically fresh API call hoti hai.
+- **Q3: HTTP 401 (invalid key) aur HTTP 429 (rate limit) ko `RetryingLLMProvider` alag-alag kaise treat karta hai?**  
+  *Answer*: HTTP 429/503 transient errors hain (`is_transient=True`), isliye `tenacity` backoff + jitter ke saath retry karta hai aur exhaustion par fallback model try karta hai. HTTP 401 non-transient error hai (`is_transient=False`), isliye bina retry aur bina fallback ke turant error raise hota hai.
+
+---
+
 ## Mistakes & Engineering Lessons Learned
 
 1. **Accidental API Key Exposures & Rotation Protocol**:
