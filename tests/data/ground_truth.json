@@ -1,0 +1,844 @@
+{
+  "entries": [
+    {
+      "finding_id": "011fec2bf4c22ce9374d0c7288cb2d0501a97f06b5df2ec8f2296ec93631354e",
+      "rule_id": "python.flask.security.xss.audit.template-unescaped-with-safe.template-unescaped-with-safe",
+      "file_path": "challenge/templates/challenge.html",
+      "line_number": 21,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "e3b61f0dde8593d2adafefc90cdf94cd8dadf906715f1917c2fa2864dad2b35d",
+      "rule_id": "python.django.security.injection.command.subprocess-injection.subprocess-injection",
+      "file_path": "challenge/views.py",
+      "line_number": 81,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "e4fc9bc75f4556d1ed8a5976bdcbb22eca8af84353ae72025caca227f9dc9e7a",
+      "rule_id": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "file_path": "dockerized_labs/broken_auth_lab/app.py",
+      "line_number": 49,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "5b72870cb5b1e36ddcb7c9f93069c9dda777ca4500ec5e323489dacf85f64136",
+      "rule_id": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "file_path": "dockerized_labs/broken_auth_lab/app.py",
+      "line_number": 51,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "0eef5ea9c2b5831a2276dae5e6174fbdb1389eb1dc069657d391c2e27e48bf50",
+      "rule_id": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
+      "file_path": "dockerized_labs/broken_auth_lab/app.py",
+      "line_number": 86,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "13bae6574f8582cddda093de48c089e35de2b894f844531732e7336daeb12f70",
+      "rule_id": "python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+      "file_path": "dockerized_labs/broken_auth_lab/app.py",
+      "line_number": 123,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "63d8060b19521526ea52c75d402021524fb577d68ecf2afa036eda48e3f60b4b",
+      "rule_id": "python.flask.security.audit.debug-enabled.debug-enabled",
+      "file_path": "dockerized_labs/broken_auth_lab/app.py",
+      "line_number": 123,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "628b9f54f6ec00a1656ac38817ae75bf516f153b29a0c92bb825077d80581de8",
+      "rule_id": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "file_path": "dockerized_labs/insec_des_lab/main.py",
+      "line_number": 27,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "5544884b5d7d5cfe31bd3c402b1cf14a7e99dde150183dd196b5edfcd2fb6ca3",
+      "rule_id": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "file_path": "dockerized_labs/insec_des_lab/main.py",
+      "line_number": 27,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "b582d63a04f0459dfcf2e26f6d19d61028b848709534d8deb0fff904095b5f36",
+      "rule_id": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "file_path": "dockerized_labs/insec_des_lab/main.py",
+      "line_number": 36,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "9c8d0075d6df12ddc34c4862013a2526f1228bc5f617757ae279f866655a6b61",
+      "rule_id": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "file_path": "dockerized_labs/insec_des_lab/main.py",
+      "line_number": 36,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "f6272db6de0bd397395dc0203bcdd540014aaed5c85f7ed86c551b4d2a30985d",
+      "rule_id": "python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+      "file_path": "dockerized_labs/insec_des_lab/main.py",
+      "line_number": 51,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "1bf8e8caee57be8d2d68be4741bac33abe9d42f186177ba51c3ab6734095953c",
+      "rule_id": "python.flask.security.xss.audit.template-unescaped-with-safe.template-unescaped-with-safe",
+      "file_path": "dockerized_labs/sensitive_data_exposure/templates/login.html",
+      "line_number": 59,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "2fd0b67d35011ff0070eab35cef914492a439b31196db6f62e6beee66aba9892",
+      "rule_id": "python.flask.security.xss.audit.template-unescaped-with-safe.template-unescaped-with-safe",
+      "file_path": "dockerized_labs/sensitive_data_exposure/templates/login.html",
+      "line_number": 64,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "b5fc22f54165f57558b09ac98862d3c4d3f306b0342b1dfd89a3bbbcd20a2a37",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/apis.py",
+      "line_number": 22,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "35eba76a926f724f8f349d548b5fc3b790b50a4c5701f5d7739b84c568728350",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/apis.py",
+      "line_number": 59,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "4dd2b6b10638ab77bb456dfc6f02f43f4e34b4cd8a0703e4060894391715705c",
+      "rule_id": "python.django.security.injection.request-data-write.request-data-write",
+      "file_path": "introduction/apis.py",
+      "line_number": 64,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "a2f9f7001532ab1412684cfd526a501f3ab515766e33d4e61dd70d77cacbaf3d",
+      "rule_id": "python.django.security.injection.request-data-write.request-data-write",
+      "file_path": "introduction/apis.py",
+      "line_number": 65,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "6b7ec0d51666f37bdd5d18df865b8d5a6fd8ccaf52cf423a77a4f2a1e3e8c3b9",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/apis.py",
+      "line_number": 93,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "fa88dafe276ed1c67a115872df46441d32f0e6e4ec88c9eabfa9a08dffb3b828",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/apis.py",
+      "line_number": 112,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "40fcf44d135ee05d7379092f7db4071c9f037e2a06f743d9893952e870311f34",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/apis.py",
+      "line_number": 125,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "ba31616bf29ded851b892221f45f4b61ec82c75f4960303e58f69455bc16f908",
+      "rule_id": "python.django.security.injection.request-data-write.request-data-write",
+      "file_path": "introduction/apis.py",
+      "line_number": 130,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "0f900b9171a8296651e5f630fe878fc68710531d38cb75495added0c9a2f33dc",
+      "rule_id": "python.lang.security.audit.md5-used-as-password.md5-used-as-password",
+      "file_path": "introduction/mitre.py",
+      "line_number": 161,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "7d6e05550f880134a074bffb0f2cee9f4b329c14bffff7a7b880abfe9424c742",
+      "rule_id": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
+      "file_path": "introduction/mitre.py",
+      "line_number": 161,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "7d792d6af850b18a88ce52bf665a8da581af837dbbae1d90e84396e50fab9744",
+      "rule_id": "python.jwt.security.jwt-hardcode.jwt-python-hardcoded-secret",
+      "file_path": "introduction/mitre.py",
+      "line_number": 169,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "d904b93ca7bc97b41bad2552648f6d0aa6caaac71af4453a5d2427815b83985d",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/mitre.py",
+      "line_number": 171,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "eca604bd27677a828adec2b5565b15681199126cd0d1bd35f82a0ee4c3383086",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/mitre.py",
+      "line_number": 176,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "09afe3c150f8980a7f04c214d46d5273a818af387c37cd373c77df5f5df763c6",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/mitre.py",
+      "line_number": 214,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "18c2f8774e531d0cff7813b8768259a1d732fc3db15b623e4526836327f73f02",
+      "rule_id": "python.django.security.injection.code.user-eval.user-eval",
+      "file_path": "introduction/mitre.py",
+      "line_number": 217,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "be61569cefa75f15fde3618b01f3117ffc63eafa1c7e260edde9cd4909a0f87d",
+      "rule_id": "python.lang.security.audit.eval-detected.eval-detected",
+      "file_path": "introduction/mitre.py",
+      "line_number": 218,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "5ea91358027a8de87ed8e2b337e8b4722545a9587dca03dd168a3afa47027d96",
+      "rule_id": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "file_path": "introduction/mitre.py",
+      "line_number": 233,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "b3dcc36ab4899d8a182c15cd27673ac304860d0d4cd62270d7d25e76e18f0abc",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/mitre.py",
+      "line_number": 237,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "3cbcfa30762131d83a0263e92c15d161cb7b96d7025556bc73b7c0529c04571f",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/playground/A9/api.py",
+      "line_number": 7,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "c1d276592314cf7fba3aa56d60e605a28fdde7fb9afe3cf1fbea94fe8f5cd651",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/playground/A9/archive.py",
+      "line_number": 7,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "88bdddba67ff1ae8c4aed03745060cf940aa25aff85fae30b505a290586bbb31",
+      "rule_id": "generic.html-templates.security.var-in-script-tag.var-in-script-tag",
+      "file_path": "introduction/templates/Lab/A9/a9_lab2.html",
+      "line_number": 91,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "5587f0ca05cd10cc8086425cdf8786ea25779b74ff0a7d5c842e438488cdf715",
+      "rule_id": "python.flask.security.xss.audit.template-unescaped-with-safe.template-unescaped-with-safe",
+      "file_path": "introduction/templates/Lab/XSS/xss_lab.html",
+      "line_number": 27,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "c43accd8de2551a79f974bd351103f3453d66a8028b80ba7243a57e43bf4ebda",
+      "rule_id": "python.flask.security.xss.audit.template-unescaped-with-safe.template-unescaped-with-safe",
+      "file_path": "introduction/templates/Lab/XSS/xss_lab_2.html",
+      "line_number": 20,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "f59f33a221a4c1e63806ce9685fba1774f6e39e68392398a42005997a72cbe81",
+      "rule_id": "python.flask.security.xss.audit.template-unescaped-with-safe.template-unescaped-with-safe",
+      "file_path": "introduction/templates/Lab/ssrf/ssrf_lab2.html",
+      "line_number": 23,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "f727890b2bd6e2746996ada69e1823509e649dd65ed6c09fa6d7810d8cc7e52d",
+      "rule_id": "generic.html-templates.security.unquoted-attribute-var.unquoted-attribute-var",
+      "file_path": "introduction/templates/Lab_2021/A3_Injection/ssti_lab.html",
+      "line_number": 13,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "c8c126986b9172c6e860bce3f1be442365c186ecde7fdf92f1fdb03492073814",
+      "rule_id": "python.flask.security.xss.audit.template-unescaped-with-safe.template-unescaped-with-safe",
+      "file_path": "introduction/templates/Lab_2021/A8_software_and_data_integrity_failure/lab2.html",
+      "line_number": 11,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "f9a1d5fe0d16cef621a3c6d6b4685b54e2cf706557e8736af1862f4e14dd1e63",
+      "rule_id": "python.lang.security.use-defused-xml.use-defused-xml",
+      "file_path": "introduction/views.py",
+      "line_number": 17,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "44a7d6b9565546c4cb53db86fba729ba3ca6142c0d21e5ef44be0cf1521ba3a7",
+      "rule_id": "python.lang.security.use-defused-xml.use-defused-xml",
+      "file_path": "introduction/views.py",
+      "line_number": 18,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "8c358e6fec09f970543ab11d1d7de4d0086d7a0b94410cfc777bddf903d3f267",
+      "rule_id": "python.lang.security.use-defused-xml.use-defused-xml",
+      "file_path": "introduction/views.py",
+      "line_number": 19,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "a09e11cd3dc9788deb8f7ca0ff591e8297962bf55cf540b158851f547cf55aa5",
+      "rule_id": "python.django.security.audit.raw-query.avoid-raw-sql",
+      "file_path": "introduction/views.py",
+      "line_number": 162,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "85376a7a89a64fef689f6c5a3ed0f5d7b8215346b9fccd419f4cdc4b414e1bb8",
+      "rule_id": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "file_path": "introduction/views.py",
+      "line_number": 202,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "89080bb30b4abd937ed21e36f0f56f91c00f3337be999c3e974beb1c93f0f2b6",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 211,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "5d6bfdaf5e05408fabe2e6bd0d6eb40d41e0e0358bb00b5200862c138bc382be",
+      "rule_id": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
+      "file_path": "introduction/views.py",
+      "line_number": 214,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "22708f2dec5c5e7741424259d59ffb202a998b3e747db510aace70caf8aca067",
+      "rule_id": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "file_path": "introduction/views.py",
+      "line_number": 214,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "01bee9378a925f88a0a62c93fc0f5c035312785d17b84940fec9a8e4a10ea9ef",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 239,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "0aed8fed20e708729d07f4476664a7bf9f1a5fe17c8fa054ee56129cfae55b79",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 255,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "6bf12434637a7d00603afa60527a841c766e27feeebd030bc0f094731f04ed76",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 291,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "658d42619d528cebde0e4ffc1fec93ab51c62e5dcf290f1a05be08b274964347",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 305,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "2c25c9a96b8e503777f0a0162f2dd0531d5058d7cda82855ee9119f6917b9acc",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 319,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "9ce08525ca93bc68dcf70446b0992e0ed1483911d827e62cb18046ee317c6a10",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 335,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "e9264662d53bd57e95b0b960af36fc1c939f049e9f4fe80f7096e310951afee4",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 341,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "0b22dee16bf974d793d5fe91919527f5a9d82cade8d1f73cd716c3773924432f",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 414,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "2aa28669318a580f1389847a63e54cfca24b51c62108603043daa2445cbfed2b",
+      "rule_id": "python.django.security.injection.command.subprocess-injection.subprocess-injection",
+      "file_path": "introduction/views.py",
+      "line_number": 430,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "ea29c4a43e367dbe33c98cb24752d37ab83d36df6c5d8b321699bce8f0f64dd0",
+      "rule_id": "python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+      "file_path": "introduction/views.py",
+      "line_number": 431,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "fdf885139505cda28b1f728e89b72af804bd68ac3405c1076e909ec2bcc01fbd",
+      "rule_id": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "file_path": "introduction/views.py",
+      "line_number": 432,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "6a7f6054d8e128ed63067ebab523837238943b2b6956ca55020b3cfa40ccb33b",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 452,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "9fb2291ab243793329eccf1e6bd48144cc54542faaa527863a2978a0cf6d7738",
+      "rule_id": "python.django.security.injection.code.user-eval.user-eval",
+      "file_path": "introduction/views.py",
+      "line_number": 456,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "fdc2fea0ac12e2153889322da8c1ea5aba59d63884f9774e2fde98c4cba6e8c6",
+      "rule_id": "python.lang.security.audit.eval-detected.eval-detected",
+      "file_path": "introduction/views.py",
+      "line_number": 460,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "b3e22a7375c30a651cb3ce2afdb34906a527307ee9bfaedbb4bf325e4443396e",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 492,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "c6a7dcd11fcd432259f379ba1386a643ff787fdc7eebf723120d31a179d0739a",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 550,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "4fb7da2944e7f26762654eae1414182252a19a0cf283d96a46bc7016d5807645",
+      "rule_id": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
+      "file_path": "introduction/views.py",
+      "line_number": 560,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "da69da4d6207aea1e1cdecf804c32829d84983b52b4b8b0cda883455d8ef4cd0",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 573,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "f025ded67dd48b3579a97f040639c226efc96140f257c8c1862c591b4f1aae75",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 738,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "86d3dece12b0cdf76f163551ea283ca2458f9ec186f115304dcb4dcafbecabe7",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 746,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "64b1f80c3c46b94b65af0ebf6b2337f95747ac1f8d846594d987e7f78b9a8f55",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 782,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "a5ef27537280906cacc4d82f3c13181382c22b1dbe46a9b64f250664238d5352",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 846,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "c622e44e6982241ab6462d1c0af2a4517e38fa0e0ec91b1427ce885c66257293",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 854,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "2b77b823a8f31490067c9ebf53695211cabea7c0f608450f26a1417daf8b398d",
+      "rule_id": "python.django.security.audit.raw-query.avoid-raw-sql",
+      "file_path": "introduction/views.py",
+      "line_number": 878,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "060c928799e78a5f6b071f3c39b1146f7b2fa2f67a12ce5ebc0d0e31923f9f77",
+      "rule_id": "python.django.security.injection.ssrf.ssrf-injection-requests.ssrf-injection-requests",
+      "file_path": "introduction/views.py",
+      "line_number": 961,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "ca995a0fea658c31df703fc918689671dcfb5e45c28be1ab9112e8a86f729d12",
+      "rule_id": "python.django.security.injection.request-data-write.request-data-write",
+      "file_path": "introduction/views.py",
+      "line_number": 981,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "efaa35d91ab9c5feb187095abfd984c35433b08940eee61d25d07605e21026b8",
+      "rule_id": "python.django.security.injection.raw-html-format.raw-html-format",
+      "file_path": "introduction/views.py",
+      "line_number": 990,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "c683a91e848c34749b444a1e57c91279facc35a894af577a1612020fd6a8ba08",
+      "rule_id": "python.lang.security.audit.md5-used-as-password.md5-used-as-password",
+      "file_path": "introduction/views.py",
+      "line_number": 1026,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "637a8ad287e18d5ff0d8b3bfb340002e2f561e9a9994775600b2a529fbe0f4a5",
+      "rule_id": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
+      "file_path": "introduction/views.py",
+      "line_number": 1026,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "9acfae4cf961f97b08b329bdd4f0fb1c3e76f4820f1cf9865f7f8bbdbfe1dc09",
+      "rule_id": "python.lang.security.audit.md5-used-as-password.md5-used-as-password",
+      "file_path": "introduction/views.py",
+      "line_number": 1027,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "16d867597554b5b3ff061fe1402b6e2c9779e237333d3d9af2c118f7db42650e",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 1076,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "6ec6e7ebf8c0480a5478661544b8d8ffb05897e834a8817c66bff653cb10de79",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 1081,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "76d70f574855602abcb914353a4f4a48d09d8d905c0017d1b13384b77802b077",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 1109,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "cfec4109565668ac3b6a39ad871d6798d8bd756e15c4711606488259a660f866",
+      "rule_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+      "file_path": "introduction/views.py",
+      "line_number": 1177,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "8f9f398042ceb049e08e1b722e2f05817ba649ab2869d500f1119748325896c5",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 1197,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    },
+    {
+      "finding_id": "1e9de23478dcbadc73325ac0eb91c3a89961950bd0b34fc8e1d046c1c2299292",
+      "rule_id": "python.django.security.audit.secure-cookies.django-secure-set-cookie",
+      "file_path": "introduction/views.py",
+      "line_number": 1204,
+      "ground_truth": "",
+      "justification": "",
+      "labeling_date": null,
+      "labeler_id": "owner"
+    }
+  ]
+}
