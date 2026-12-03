@@ -380,6 +380,32 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 
 ---
 
+## Entry 15: Dual-View Evaluation Engine & `intelliscan evaluate` CLI (Step 6)
+
+### 1. What Was Built
+- Created `src/intelliscan/core/eval/metrics.py` and `__init__.py` defining `GroundTruthLabel`, `GroundTruthEntry`, `GroundTruthManifest`, `SafetyMetrics`, `DiscriminationMetrics`, `BaselineComparison`, `RuleBreakdown`, `EvaluationReport`, `load_ground_truth`, and `evaluate_report`.
+- Implemented dual-view evaluation matching predictions by `finding_id`, rejecting manifests that reference IDs missing from the `ScanReport`, counting unlabeled report findings separately, separating `AMBIGUOUS` labels from binary metrics, and returning `None` safely on zero denominators (`fp_before == 0`, etc.).
+- Added `intelliscan evaluate --report ... --ground-truth ... [--output ...]` to `src/intelliscan/cli/main.py` to display Conservative Safety View, Resolved-Alert Discrimination View, Baseline Semgrep Comparison, and Per-Rule Breakdown.
+- Added unit and CLI tests in `tests/test_eval_metrics.py` and updated CLI usage documentation in `README.md`.
+
+### 2. Why This Design
+- **Dual-View Transparency (EV-02, EV-03, EV-04)**: Treating `UNCERTAIN` as kept in the primary Conservative Safety View prevents artificially inflated noise-reduction claims, while the secondary Resolved-Alert Discrimination View isolates pure TP/FP accuracy on non-uncertain predictions.
+- **Zero-Division & Alignment Safety**: Returning `None` (`N/A` in CLI) when `fp_before == 0` avoids `ZeroDivisionError` on all-vulnerable slices (such as single-rule subsets), and failing fast when manifest IDs are absent from the report prevents silent skew.
+- **Stratified Per-Rule Metrics**: Because `@csrf_exempt` accounts for 25 of 84 PyGoat findings, per-rule breakdown prevents one high-frequency rule from masking behavior on rarer injection rules.
+
+### 3. How It Works (Simple Hinglish)
+> Step 6 me humne R1 ka final evaluation module (`core/eval/metrics.py`) aur `intelliscan evaluate` CLI command banaya. `evaluate_report()` `ScanReport` ke verdicts ko `ground_truth.json` se `finding_id` ke basis par match karta hai. `AMBIGUOUS` labels ko alag nikal kar unka count aur `UNCERTAIN` alignment report karta hai. Baaki binary alerts par do views nikalte hain: (1) **Conservative Safety View** jisme `TRUE_POSITIVE` aur `UNCERTAIN` dono ko "kept" maana jata hai aur `Safety Recall = (TP + U_on_TP) / total_vulnerable` nikalta hai; (2) **Resolved-Alert Discrimination View** jisme `UNCERTAIN` hata kar pure `Precision`, `Recall`, `F1`, `Coverage`, aur `FPRR = (FP_before - FP_after) / FP_before` calculate hota hai (zero `FP_before` par crash ke bajaye `None`). Iske saath Semgrep baseline comparison aur per-rule breakdown bhi milta hai.
+
+### 4. Likely Viva Questions & Answers
+- **Q1: Evaluation me do alag views (Conservative Safety View aur Resolved-Alert Discrimination View) kyun compute kiye jaate hain?**  
+  *Answer*: Agar model har mushkil alert ko `UNCERTAIN` bol de, toh resolved precision artificially high dikh sakti hai—isliye **Conservative Safety View** `UNCERTAIN` ko kept manta hai aur real developer alert-load + recall dikhata hai. **Resolved-Alert View** batata hai ki jab model confident tha (`TP` ya `FP`), tab woh kitna accurate tha aur uski coverage kya thi.
+- **Q2: `AMBIGUOUS` ground-truth entries ko binary metrics (`Precision`, `Recall`, `F1`) me include kyun nahi karte?**  
+  *Answer*: `AMBIGUOUS` alerts woh hote hain jahan human labeler code context se confirm nahi kar paya ki bug real hai ya false positive. Unhe binary TP/FP math me daalne se metrics distort honge; isliye unhe exclude karke unka count, rate, aur model ke saath `UNCERTAIN` alignment alag se report kiya jata hai.
+- **Q3: `FPRR` calculation me agar `fp_before == 0` ho (jaise kisi rule par sabhi alerts real bugs hon), toh `metrics.py` kya karta hai?**  
+  *Answer*: `_safe_div()` check karta hai ki denominator zero toh nahi hai; `fp_before == 0` par woh `ZeroDivisionError` ke bajaye `None` return karta hai, jise CLI cleanly `N/A` print karta hai.
+
+---
+
 ## Mistakes & Engineering Lessons Learned
 
 1. **Accidental API Key Exposures & Rotation Protocol**:

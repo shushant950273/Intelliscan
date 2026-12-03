@@ -2,11 +2,11 @@
 
 IntelliScan is an open-source, AI-assisted DevSecOps assistant that sits between a SAST scanner ([Semgrep](https://semgrep.dev)) and the developer. It filters false positives using a swappable LLM provider, explains its verdicts, and generates closed-loop validated patches.
 
-> **Current Status (Release R1 in Progress):** Phase 1 design, SRS, research notes, and labeling guidelines are complete. In Phase 2 (R1), Step 5a is implemented and verified (`core/models.py` and `core/scanner/semgrep_parser.py` with `pytest` and `ruff check`).
+> **Current Status (Release R1 Core & CLI Complete):** All Release 1 (R1) core modules (`models.py`, `scanner/`, `context/`, `llm/`, `triage/`, `report/`, `eval/`) and the Typer CLI (`intelliscan scan`, `intelliscan evaluate`) are implemented and verified with offline unit/integration tests.
 
 ## Release Roadmap
 
-- **Release 1 (R1 - Must / In Progress):** Core triage engine, AST context extractor, cached/retry-enabled LLM provider, JSON reporting, and ground-truth evaluation (PyGoat benchmark).
+- **Release 1 (R1 - Must / Implemented):** Core triage engine, AST context extractor, cached/retry-enabled LLM provider, JSON reporting, Typer CLI, and dual-view ground-truth evaluation.
 - **Release 2 (R2 - Should):** Interactive CLI triage review (`intelliscan review`), automated patch synthesis, syntax check + re-scan validation, and safe git branch patch management.
 - **Release 3 (R3 - Could):** Remote Git repository adapter (clone to temp dir), Streamlit visual dashboard, and cross-platform verification.
 
@@ -14,36 +14,40 @@ IntelliScan is an open-source, AI-assisted DevSecOps assistant that sits between
 
 ```text
 intelliscan/
-├── src/intelliscan/       # Source package
-│   ├── core/models.py     # Immutable Pydantic domain models (Verdict, Finding, ScanReport)
-│   ├── core/scanner/      # Semgrep JSON parser (deterministic IDs, Windows path normalization)
-│   ├── cli/               # Typer CLI (planned)
+├── src/intelliscan/
+│   ├── core/
+│   │   ├── models.py      # Immutable Pydantic domain models (Verdict, Finding, ScanReport)
+│   │   ├── scanner/       # SastScanner interface, SemgrepScanner CLI, JSON parser
+│   │   ├── context/       # Python AST enclosing-function & +-15-line window extractor
+│   │   ├── llm/           # Swappable LLMProvider, Gemini adapter, retry & disk cache
+│   │   ├── triage/        # Prompt builder (<untrusted_code_to_analyze>) & TriageEngine
+│   │   ├── report/        # ScanReport JSON builder & Zero Silent Drops validation
+│   │   └── eval/          # Dual-view evaluation metrics & baseline comparison
+│   ├── cli/               # Typer CLI (intelliscan scan, evaluate, version)
 │   └── dashboard/         # Streamlit dashboard (planned, R3)
-├── docs/                  # Project specifications, architecture, and logs
-│   ├── adr/               # Architectural Decision Records (ADRs 0001-0004)
-│   ├── SRS.md             # Software Requirements Specification (v0.9)
-│   ├── design.md          # Architecture, sequence diagrams & module design
-│   ├── labeling-guidelines.md # Ground-truth evaluation protocol (EV-01)
-│   ├── research-notes.md  # Literature review & benchmark analysis
-│   └── learning-log.md    # Sprint logs, Hinglish viva prep & lessons learned
+├── docs/                  # Specifications, ADRs, labeling guidelines & learning log
 ├── results/               # Baseline scan outputs (PyGoat Semgrep findings)
-├── tests/                 # Unit, integration, and evaluation test suites
+├── tests/                 # Unit, integration, core-isolation & CLI test suites
 └── pyproject.toml         # Packaging configuration and dependencies
 ```
 
-## Setup (Windows PowerShell)
+## Setup & CLI Usage (Windows PowerShell)
 
 ```powershell
 # 1. Create and activate a Python 3.11+ virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. Install package in editable development mode
+# 2. Install package in editable development mode (registers `intelliscan` CLI)
 pip install -e .
 
 # 3. Configure environment secrets
 Copy-Item .env.example .env
 # Edit .env and insert your GEMINI_API_KEY
+
+# 4. Run a scan and evaluate against ground truth
+intelliscan scan C:\dev\targets\pygoat --output results\scan_report.json
+intelliscan evaluate --report results\scan_report.json --ground-truth tests\data\ground_truth.json --output results\eval_report.json
 ```
 
 ## Key Documentation

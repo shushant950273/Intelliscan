@@ -7,9 +7,11 @@ from typing import Annotated, Any
 
 import typer
 from dotenv import load_dotenv
+from pydantic import ValidationError
 
 import intelliscan
 from intelliscan.core.context import AstContextExtractor
+from intelliscan.core.eval import evaluate_report, load_ground_truth
 from intelliscan.core.llm import (
     DEFAULT_CACHE_DIR,
     CachedLLMProvider,
@@ -19,6 +21,7 @@ from intelliscan.core.llm import (
     LLMResponse,
     RetryingLLMProvider,
 )
+from intelliscan.core.models import ScanReport
 from intelliscan.core.report import ReportGenerator
 from intelliscan.core.scanner import (
     DEFAULT_RULE_PACKS,
@@ -251,3 +254,120 @@ def scan(
     typer.echo(f"Uncertain       : {summary.uncertain}")
     typer.echo(f"Cache Hits      : {counted_provider.cache_hits}")
     typer.echo(f"Report Saved To : {written_path}")
+
+
+def _fmt_pct(value: float | None) -> str:
+    """Format an optional [0, 1] ratio as a percentage string or 'N/A'."""
+    if value is None:
+        return "N/A"
+    return f"{value * 100:.1f}%"
+
+
+@app.command()
+def evaluate(
+    report: Annotated[
+        Path,
+        typer.Option("--report", "-r", help="Path to ScanReport JSON file."),
+    ],
+    ground_truth: Annotated[
+        Path,
+        typer.Option("--ground-truth", "-g", help="Path to ground-truth manifest JSON."),
+    ],
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Optional destination path for EvaluationReport JSON."),
+    ] = None,
+) -> None:
+    """Evaluate a ScanReport against a labeled ground-truth manifest."""
+    try:
+        scan_report = ScanReport.model_validate_json(report.read_text(encoding="utf-8"))
+    except (OSError, ValidationError, ValueError) as exc:
+        typer.secho(
+            f"Error: Failed to load ScanReport '{report}': {exc}",
+            fg=typer.colors.RED,
+            err=True,
+        )
+        raise typer.Exit(code=1) from exc
+
+    try:
+        manifest = load_ground_truth(ground_truth)
+        eval_report = evaluate_report(scan_report, manifest)
+    except ValueError as exc:
+        typer.secho(f"Error: Evaluation failed: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+
+    s = eval_report.safety
+    d = eval_report.discrimination
+    b = eval_report.baseline
+
+    typer.echo("")
+    typer.echo("IntelliScan Evaluation Report")
+    typer.echo("=============================")
+    typer.echo(
+        f"Manifest Entries: {eval_report.total_manifest_entries} | "
+        f"Binary Evaluated: {eval_report.evaluated_binary_count} | "
+        f"Ambiguous: {eval_report.ambiguous_count} ({_fmt_pct(eval_report.ambiguous_rate)}) | "
+        f"Unlabeled in Report: {eval_report.unlabeled_count}"
+    )
+    if eval_report.ambiguous_count > 0:
+        typer.echo(
+            f"Ambiguous Alignment -> Marked UNCERTAIN: {eval_report.ambiguous_marked_uncertain}, "
+            f"Resolved (audit): {eval_report.ambiguous_resolved}"
+        )
+
+    typer.echo("")
+    typer.echo("1. Conservative Safety View (TP + UNCERTAIN kept)")
+    typer.echo(
+        f"   Safety Recall: {_fmt_pct(s.safety_recall)} | "
+        f"Precision: {_fmt_pct(s.precision)} | "
+        f"F1: {_fmt_pct(s.f1)} | "
+        f"FPRR: {_fmt_pct(s.fprr)} | "
+        f"Uncertainty Rate: {_fmt_pct(s.uncertainty_rate)}"
+    )
+    typer.echo(
+        f"   Kept: {s.kept_count} (TP={s.tp}, FP={s.fp}) | "
+        f"Suppressed: {s.suppressed_count} (FN={s.fn}, TN={s.tn})"
+    )
+
+    typer.echo("")
+    typer.echo("2. Resolved-Alert Discrimination View (UNCERTAIN excluded)")
+    typer.echo(
+        f"   Coverage: {_fmt_pct(d.resolved_coverage)} ({d.resolved_count}/{d.total_evaluated}) | "
+        f"Recall: {_fmt_pct(d.recall)} | "
+        f"Precision: {_fmt_pct(d.precision)} | "
+        f"F1: {_fmt_pct(d.f1)} | "
+        f"FPRR: {_fmt_pct(d.fprr)}"
+    )
+    typer.echo(
+        f"   Counts: TP={d.tp}, FP={d.fp}, FN={d.fn}, TN={d.tn} "
+        f"(FP before={d.fp_before} -> after={d.fp_after})"
+    )
+
+    typer.echo("")
+    typer.echo("3. Baseline Comparison (Semgrep Alone vs. IntelliScan)")
+    typer.echo(
+        f"   Semgrep Alone : Alerts={b.semgrep_total_alerts}, "
+        f"TP={b.semgrep_true_positives}, FP={b.semgrep_false_positives}, "
+        f"Precision={_fmt_pct(b.semgrep_precision)}, Recall={_fmt_pct(b.semgrep_recall)}"
+    )
+    typer.echo(
+        f"   IntelliScan   : Kept={b.intelliscan_kept_alerts}, "
+        f"FP Kept={b.intelliscan_false_positives_kept}, "
+        f"Reduced={b.alerts_reduced_count} ({_fmt_pct(b.alerts_reduced_rate)})"
+    )
+
+    if eval_report.per_rule:
+        typer.echo("")
+        typer.echo("4. Per-Rule Breakdown")
+        for row in eval_report.per_rule:
+            typer.echo(
+                f"   - {row.rule_id} (n={row.total_evaluated}, amb={row.ambiguous_count}): "
+                f"SafetyRecall={_fmt_pct(row.safety.safety_recall)}, "
+                f"SafetyFPRR={_fmt_pct(row.safety.fprr)}, "
+                f"ResolvedF1={_fmt_pct(row.discrimination.f1)}"
+            )
+
+    if output is not None:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(eval_report.model_dump_json(indent=2), encoding="utf-8")
+        typer.echo(f"\nEvaluation JSON Saved To: {output}")
