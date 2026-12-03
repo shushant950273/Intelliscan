@@ -353,6 +353,33 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 
 ---
 
+## Entry 14: Report Generator, Typer CLI & Core Isolation Verification (Step 5f)
+
+### 1. What Was Built
+- Updated `ScanReport` (added `contexts`) and `ReportMetadata` (added `scanner_version`) in `src/intelliscan/core/models.py` and synced `docs/design.md` §5.4.
+- Implemented `ReportGenerator` in `src/intelliscan/core/report/generator.py` (`build_report`, `write_json`), enforcing Zero Silent Drops across `findings`, `contexts`, and `triage_results`, computing `ScanSummary` counts, recording `models_used` and UTC timestamps, and serializing JSON to disk.
+- Implemented the Typer CLI in `src/intelliscan/cli/main.py` (`scan`, `version`, `@app.callback()`) and registered `[project.scripts] intelliscan = "intelliscan.cli.main:app"` in `pyproject.toml`.
+- Wired the full R1 pipeline inside `cli/main.py`: `SemgrepScanner` $\rightarrow$ `AstContextExtractor` $\rightarrow$ `CachedLLMProvider(RetryingLLMProvider(GeminiLLMProvider))` $\rightarrow$ `TriageEngine` $\rightarrow$ `ReportGenerator`, with cache-hit counting and user-friendly exit handling for missing targets, Semgrep binary, or `GEMINI_API_KEY`.
+- Added static AST isolation test in `tests/test_core_isolation.py` and offline report + `CliRunner` tests in `tests/test_report_and_cli.py`.
+
+### 2. Why This Design
+- **Enforced Architecture Boundary (ADR 0001 / NFR-05)**: `test_core_isolation.py` parses every file in `src/intelliscan/core/` using Python's `ast` module and fails CI/pytest if any core module imports `cli`, `dashboard`, `typer`, or `streamlit`.
+- **Zero Silent Drops in Reporting**: `ReportGenerator` explicitly rejects mismatched counts or missing `finding_id` records before generating `ScanReport`, ensuring every Semgrep alert reaches the final report.
+- **Testability of CLI**: Keeping `_build_scanner` and `_build_llm_provider` as small factory helpers allows `CliRunner` tests to verify the entire CLI flow offline without spawning Semgrep or calling Gemini.
+
+### 3. How It Works (Simple Hinglish)
+> Step 5f me humne poore R1 pipeline ko end-to-end joda hai. `ReportGenerator` (`core/report/generator.py`) saare `Finding`, `CodeContext`, aur `TriageResult` lists ko check karta hai ki koi bhi alert drop toh nahi hua, phir TP/FP/UNCERTAIN counts aur metadata jod kar `scan_report.json` disk par likhta hai. `cli/main.py` Typer use karke `intelliscan scan <path>` command deta hai jo `.env` load karke Scanner $\rightarrow$ AST Extractor $\rightarrow$ Cached/Retrying Gemini $\rightarrow$ Triage Engine $\rightarrow$ Report Generator run karta hai aur terminal par summary + cache hits dikhata hai. `test_core_isolation.py` automatically AST se verify karta hai ki `core/` ke andar galti se bhi koi UI library import na ho.
+
+### 4. Likely Viva Questions & Answers
+- **Q1: `test_core_isolation.py` string search (`"typer" in file`) ke bajaye Python `ast` module kyun use karta hai?**  
+  *Answer*: String search comments ya docstrings me aaye words (jaise *"for the CLI and dashboard layers"*) par false alarms deta hai. `ast.parse()` aur `ast.Import` / `ast.ImportFrom` nodes check karne se sirf actual Python import statements inspect hote hain—zero false positives.
+- **Q2: Typer app me `@app.callback()` ya `version` command rakhna kyun zaroori tha?**  
+  *Answer*: Agar Typer app me sirf ek single `@app.command()` ho, toh Typer usko root command bana kar flatten kar deta hai—tab `intelliscan scan ./repo` fail ho jata hai aur `intelliscan ./repo` expect hota hai. `@app.callback()` aur `version` subcommand rakhne se `intelliscan scan <target>` aur `intelliscan version` clean subcommands ki tarah work karte hain.
+- **Q3: `ReportGenerator` me Zero Silent Drops validation kaise kaam karta hai?**  
+  *Answer*: `build_report()` validate karta hai ki `len(findings) == len(contexts) == len(triage_results)` aur har `finding_id` ke liye matching `CodeContext` aur `TriageResult` exist kare. Agar koi alert missing ho toh immediately `ValueError` raise hota hai, aur `summary.total_findings == len(findings)` verify hota hai.
+
+---
+
 ## Mistakes & Engineering Lessons Learned
 
 1. **Accidental API Key Exposures & Rotation Protocol**:

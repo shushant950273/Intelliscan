@@ -76,6 +76,7 @@ class ReportMetadata(BaseModel):
     model_id_configured: str
     models_used: list[str]
     rule_packs: list[str]
+    scanner_version: str = "unknown"
     total_files_scanned: int
     execution_duration_seconds: float
 
@@ -102,5 +103,6 @@ class ScanReport(BaseModel):
     metadata: ReportMetadata
     summary: ScanSummary
     findings: list[Finding]
+    contexts: list[CodeContext] = Field(default_factory=list)
     triage_results: list[TriageResult]
 

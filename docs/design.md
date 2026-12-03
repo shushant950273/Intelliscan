@@ -194,6 +194,7 @@ Represents the top-level artifact persisted to disk:
   - `model_id_configured: str` (Configured default LLM identifier from `.env`)
   - `models_used: list[str]` (All model IDs actually invoked during the run)
   - `rule_packs: list[str]` (Active Semgrep configurations)
+  - `scanner_version: str` (Underlying SAST scanner version string)
   - `total_files_scanned: int`
   - `execution_duration_seconds: float`
 - `summary: ScanSummary`
@@ -202,6 +203,7 @@ Represents the top-level artifact persisted to disk:
   - `false_positives: int`
   - `uncertain: int`
 - `findings: list[Finding]`
+- `contexts: list[CodeContext]`
 - `triage_results: list[TriageResult]`
 
 ---

@@ -20,5 +20,8 @@ dependencies = [
     "semgrep",
 ]
 
+[project.scripts]
+intelliscan = "intelliscan.cli.main:app"
+
 [tool.setuptools.packages.find]
 where = ["src"]
