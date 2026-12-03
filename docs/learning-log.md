@@ -271,6 +271,33 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 
 ---
 
+## Entry 11: AST Context Extractor (Step 5c)
+
+### 1. What Was Built
+- Implemented `AstContextExtractor` and `is_test_file()` in `src/intelliscan/core/context/ast_extractor.py` and exported them in `src/intelliscan/core/context/__init__.py`.
+- Added optional `parse_error: bool = False` and `error_message: str | None = None` fields to `CodeContext` in `src/intelliscan/core/models.py` (and synced `docs/design.md` §5.2).
+- Implemented disk-based source reading (`scan_root / finding.file_path`) so `raw_snippet` (`"requires login"` in Semgrep OSS) is never relied upon.
+- Handled enclosing `FunctionDef` / `AsyncFunctionDef` lookup (including decorator ranges via `decorator_list` and nested functions via `generic_visit`), top-level `module_imports` extraction, $\pm 15$-line `MODULE_WINDOW` fallback for module-level Python code and non-Python files (`.html` templates), and graceful `parse_error=True` flagging on Python `SyntaxError` or unreadable files.
+- Added 8 unit test scenarios (including parametrized test-file heuristics) in `tests/test_ast_extractor.py`.
+
+### 2. Why This Design
+- **Disk-Backed Extraction**: Semgrep OSS inserts `"requires login"` into `extra.lines`; reading the actual source file from `scan_root` guarantees full, accurate code context.
+- **Decorator-Aware AST Bounds**: Semgrep rules such as `@csrf_exempt` (25/84 PyGoat findings) report `start_line` on the decorator line, whereas Python's `node.lineno` starts on the `def` line. Checking `min(d.lineno for d in node.decorator_list)` ensures decorated views are captured as `FUNCTION` context rather than falling back to a generic window.
+- **Non-Python Templates vs. Corrupt Python**: PyGoat contains 9 `.html` template findings (`| safe` XSS). Extracting a $\pm 15$-line `MODULE_WINDOW` lets the LLM triage templates cleanly, while reserving `parse_error=True` (forcing `UNCERTAIN`) strictly for broken `.py` syntax or unreadable files.
+
+### 3. How It Works (Simple Hinglish)
+> Step 5c me humne AST Context Extractor banaya. Jab Semgrep kisi line par alert deta hai, toh `AstContextExtractor` `scan_root / finding.file_path` se disk par actual file padhta hai. Agar file `.py` hai, toh Python ka `ast.parse()` tree banata hai, file ke top-level `import` statements nikalta hai, aur `_EnclosingFunctionFinder` check karta hai ki alert kis `def` ya `async def` ke andar hai (decorators ki line aur nested functions ke `end_lineno` ko dhyan me rakh kar). Agar alert kisi function ke bahar hai ya file `.html` template hai, toh ±15 lines ka `MODULE_WINDOW` nikalta hai. Agar `.py` file me syntax error ho ya file unreadable ho, toh crash hone ke bajaye `parse_error=True` set kar deta hai taaki triage safely `UNCERTAIN` return kare.
+
+### 4. Likely Viva Questions & Answers
+- **Q1: Decorator lines (jaise `@csrf_exempt`) ke liye `node.lineno` check karna kyun kaafi nahi tha?**  
+  *Answer*: Python AST me `FunctionDef.lineno` `def` keyword ki line hoti hai, decorator ki line nahi. Semgrep `@csrf_exempt` alert decorator ki line par report karta hai, isliye humne `min((d.lineno for d in node.decorator_list), default=node.lineno)` check kiya taaki decorated function miss na ho.
+- **Q2: Nested functions me innermost function kaise select hota hai?**  
+  *Answer*: `_EnclosingFunctionFinder` pehle outer function par `self.enclosing_node` set karta hai aur phir `self.generic_visit(node)` call karke uske andar ke child nodes visit karta hai. Agar target line andar ke nested `def` me bhi aati hai, toh `self.enclosing_node` overwrite hokar innermost function ban jata hai.
+- **Q3: `.html` template files ke liye `parse_error=True` kyun nahi set kiya jabki Python syntax errors par kiya?**  
+  *Answer*: PyGoat me 9 real template XSS findings `.html` files me hain. `.html` ko `ast.parse` karna galat hoga kyunki woh Python nahi hain—unko ±15-line `MODULE_WINDOW` dekar LLM triage kar sakta hai. Lekin agar ek `.py` file hi broken syntax rakhti hai, toh AST unreliable hota hai, isliye safety ke liye `parse_error=True` mark karke `UNCERTAIN` force kiya jata hai.
+
+---
+
 ## Mistakes & Engineering Lessons Learned
 
 1. **Accidental API Key Exposures & Rotation Protocol**:

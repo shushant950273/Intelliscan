@@ -172,6 +172,8 @@ Represents the structural code context extracted around a finding:
 - `context_code: str` (Complete source text of the enclosing function or window)
 - `module_imports: list[str]` (List of top-level import statements in the file)
 - `is_test_file: bool` (Flag indicating test fixture vs. production application code)
+- `parse_error: bool` (Flag indicating `.py` syntax error or unreadable file; forces `UNCERTAIN`)
+- `error_message: str | None` (Diagnostic error detail when `parse_error` is `True`)
 
 ### 5.3 `TriageResult`
 Represents the AI-generated assessment conforming to the strict structured schema:

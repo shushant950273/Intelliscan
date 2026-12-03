@@ -50,6 +50,8 @@ class CodeContext(BaseModel):
     context_code: str
     module_imports: list[str] = Field(default_factory=list)
     is_test_file: bool = False
+    parse_error: bool = False
+    error_message: str | None = None
 
 
 class TriageResult(BaseModel):
