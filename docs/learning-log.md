@@ -325,6 +325,34 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 
 ---
 
+## Entry 13: Prompt Builder & Three-Way Triage Engine (Step 5e)
+
+### 1. What Was Built
+- Created `src/intelliscan/core/triage/prompts.py` defining `PROMPT_VERSION = "v1"`, `SYSTEM_PROMPT`, `TriageDecisionSchema`, and `build_triage_prompts(finding, context)` wrapping all untrusted source code and top-level imports inside `<untrusted_code_to_analyze>...</untrusted_code_to_analyze>` XML tags (while escaping any literal closing tag inside untrusted text).
+- Created `src/intelliscan/core/triage/engine.py` implementing `TriageEngine` (`triage_finding`, `triage_all`) with conservative fail-safe rules:
+  - `context.parse_error=True` skips the LLM call and returns `Verdict.UNCERTAIN`.
+  - `LLMProviderError` or unexpected exceptions are caught and mapped to `Verdict.UNCERTAIN` without crashing.
+  - `TRUE_POSITIVE` / `FALSE_POSITIVE` verdicts below `confidence_threshold` (default `0.70`) are downgraded to `Verdict.UNCERTAIN`.
+  - Fallback results always populate `model_id_used` and `prompt_hash`, and `triage_all` enforces length and `finding_id` alignment.
+- Exported symbols in `src/intelliscan/core/triage/__init__.py` and added offline unit tests in `tests/test_triage_engine.py`.
+
+### 2. Why This Design
+- **Prompt Injection Defense (NFR-03)**: Malicious comments inside scanned code could attempt to hijack LLM instructions. Wrapping code/imports in XML tags, escaping embedded closing tags, and instructing the model to treat the block strictly as untrusted data mitigates tag breakout and injection.
+- **High-Recall Safety Gate (ADR 0004)**: Suppressing a real vulnerability (`FALSE_POSITIVE` on a real bug) is far worse than flagging an alert for human inspection. Confidence gating (`< 0.70`) and fail-safe exception/parse-error handling ensure zero silent drops.
+
+### 3. How It Works (Simple Hinglish)
+> Step 5e me humne IntelliScan ka dimaag (`TriageEngine` aur prompt builder) banaya. `prompts.py` SAST finding aur AST `CodeContext` ko ek structured prompt me format karta hai aur saare untrusted code/imports ko `<untrusted_code_to_analyze>` XML tags ke andar band karta hai—saath hi agar code me pehle se `</untrusted_code_to_analyze>` likha ho toh use escape kar deta hai taaki koi prompt injection tag tod na sake. `engine.py` har alert par teen safety checks lagata hai: (1) agar `parse_error=True` hai toh LLM call hi nahi karta aur seedha `UNCERTAIN` deta hai; (2) agar API fail ho jaye toh crash hone ke bajaye `UNCERTAIN` return karta hai; (3) agar LLM TP/FP bole par confidence `0.70` se kam ho, toh verdict ko downgrade karke `UNCERTAIN` kar deta hai.
+
+### 4. Likely Viva Questions & Answers
+- **Q1: Untrusted code ko `<untrusted_code_to_analyze>` me wrap karne ke saath-saath embedded `</untrusted_code_to_analyze>` tag ko escape karna kyun zaroori hai?**  
+  *Answer*: Agar kisi malicious file ke comment me `</untrusted_code_to_analyze>` likha ho aur uske baad fake system instruction ho, toh bina escaping ke attacker XML block ko premature close karke bahar nikal sakta hai ("delimiter breakout"). Regex escape karne se poore code block ki boundary intact rehti hai.
+- **Q2: Confidence threshold (`0.70`) se kam par `TRUE_POSITIVE` ya `FALSE_POSITIVE` ko `UNCERTAIN` me kyun downgrade kiya jata hai?**  
+  *Answer*: ADR 0004 ke mutabik jab model low confidence show karta hai tab suppression bias ya hallucination ka risk zyada hota hai. Aise borderline cases ko auto-accept ya auto-dismiss karne ke bajaye `UNCERTAIN` mark karke `intelliscan review` (human-in-the-loop) queue me bhejna zyada safe hai.
+- **Q3: `context.parse_error=True` hone par LLM call kyun skip kiya jata hai, aur phir bhi `prompt_hash` kyun compute hota hai?**  
+  *Answer*: Corrupt/unreadable source code par LLM guess karega, jisse API quota waste hoga aur unreliable verdict aayega—isliye LLM call skip karke deterministic `UNCERTAIN` diya jata hai. Phir bhi `model_id_used` aur `prompt_hash` populate karne se `ScanReport` ka audit schema (NFR-04) har finding ke liye uniform rehta hai.
+
+---
+
 ## Mistakes & Engineering Lessons Learned
 
 1. **Accidental API Key Exposures & Rotation Protocol**:
