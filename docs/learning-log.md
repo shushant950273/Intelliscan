@@ -245,6 +245,32 @@ This log chronicles the step-by-step progress, architectural rationale, simple e
 
 ---
 
+## Entry 10: SastScanner Interface & SemgrepScanner CLI Wrapper (Step 5b)
+
+### 1. What Was Built
+- Created `src/intelliscan/core/scanner/base.py` defining the abstract `SastScanner` interface (`scan`, `is_available`) and `ScannerError`.
+- Created `src/intelliscan/core/scanner/semgrep.py` implementing `SemgrepScanner` around the local Semgrep CLI with `DEFAULT_RULE_PACKS = ("p/python", "p/security-audit", "p/secrets")`, `shell=False` subprocess execution, `.venv` executable resolution fallback, timeout handling, and delegation to `parse_semgrep_output`.
+- Updated `src/intelliscan/core/scanner/__init__.py` to export `SastScanner`, `ScannerError`, `SemgrepScanner`, and `DEFAULT_RULE_PACKS`.
+- Added mocked unit tests in `tests/test_semgrep_scanner.py` covering availability checks, executable fallback resolution, default and custom rule packs, missing targets, missing binary, timeouts, non-zero exit codes, and malformed JSON.
+
+### 2. Why This Design
+- **Interface Abstraction (ADR 0002)**: Downstream modules (`cli/`, triage pipeline, closed-loop patch validator) depend only on `SastScanner`, allowing tests to swap in a mock scanner without running external processes and enabling future analyzers (e.g., Bandit) without changing callers.
+- **CLI Subprocess over Internal Python API**: Invoking `semgrep scan --json` via `subprocess.run(..., shell=False)` avoids shell-injection risks and avoids depending on Semgrep's unstable internal Python modules.
+- **Explicit Failure Mapping**: Missing directories, absent binaries, timeouts, non-zero exit codes, and corrupt JSON all raise a single predictable `ScannerError`.
+
+### 3. How It Works (Simple Hinglish)
+> Step 5b me humne scanner layer ko complete kiya. `base.py` ek abstract contract (`SastScanner`) define karta hai jisme sirf do methods hain: `is_available()` aur `scan()`. `semgrep.py` is contract ko implement karta hai (`SemgrepScanner`): pehle check karta hai ki target folder exist karta hai aur `semgrep` binary PATH ya `.venv\Scripts\` me available hai ya nahi, phir bina shell use kiye (`shell=False`) `semgrep scan --config p/python --config p/security-audit --config p/secrets --json <target>` run karta hai, aur stdout ke JSON ko hamare purane `parse_semgrep_output` parser ko dekar clean `list[Finding]` return karta hai.
+
+### 4. Likely Viva Questions & Answers
+- **Q1: Semgrep ko Python library ki tarah `import semgrep` karne ke bajaye `subprocess.run` se CLI kyun chalaya gaya?**  
+  *Answer*: Semgrep ka internal Python API unstable aur undocumented hai, jabki `semgrep scan --json` official stable contract hai. Saath hi `SastScanner` interface ke peeche CLI wrap karne se `pytest` me subprocess mock karna aur future me doosre scanners plug karna aasaan hota hai.
+- **Q2: `subprocess.run` me `shell=False` rakhna security aur reliability ke liye kyun zaroori hai?**  
+  *Answer*: `shell=True` command string ko OS shell ke through parse karta hai, jisse target path me spaces ya special characters hone par command injection ya quoting bugs ho sakte hain. `shell=False` ke saath argument list directly OS ko pass hoti hai, jo safe aur cross-platform hai.
+- **Q3: Windows par agar `.venv` activate na ho tab bhi `SemgrepScanner` binary kaise dhoondh leta hai?**  
+  *Answer*: `_resolve_executable()` pehle `shutil.which("semgrep")` check karta hai, aur agar PATH par na mile toh `Path(sys.executable).parent` (yaani active `.venv\Scripts\`) me `semgrep.exe` check karta hai.
+
+---
+
 ## Mistakes & Engineering Lessons Learned
 
 1. **Accidental API Key Exposures & Rotation Protocol**:
